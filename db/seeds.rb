@@ -7,3 +7,22 @@
 #   ["Action", "Comedy", "Drama", "Horror"].each do |genre_name|
 #     MovieGenre.find_or_create_by!(name: genre_name)
 #   end
+require "faker"
+require "json"
+require "open-uri"
+
+Movie.destroy_all
+
+url = "https://tmdb.lewagon.com/movie/top_rated"
+user_serialized = URI.parse(url).read
+user = JSON.parse(user_serialized)
+results = user["results"]
+
+results.each do |result|
+  Movie.create(
+    title: result["title"],
+    overview: result["overview"],
+    poster_url: "https://image.tmdb.org/t/p/w500#{result["poster_path"]}",
+    rating: result["vote_average"].round(1)
+  )
+end
